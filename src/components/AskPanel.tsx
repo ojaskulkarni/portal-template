@@ -292,7 +292,12 @@ export function AskPanel({ onAsk, onExport, title = 'Ask', externalPrompt = null
    * Close always receive their clicks. */
   const onTitlePointerDown = (e: React.PointerEvent<HTMLElement>) => {
     if (maximized) return;
-    if ((e.target as HTMLElement).closest('button')) return;
+    /* Drag from anywhere on the panel that is not interactive — his
+     * direction (Nov 28, 2026): the user can move the panel without
+     * hunting for the header, as long as the press is not on a link,
+     * button, input, clickable result row, or a resize grip. The 4px
+     * threshold below keeps plain clicks working. */
+    if ((e.target as HTMLElement).closest('button, a, input, textarea, select, .portal-ask-row-link, .portal-ask-resize-edge, .portal-ask-resize-corner')) return;
     dragRef.current = {
       startX: e.clientX, startY: e.clientY,
       dx: e.clientX - pos.x, dy: e.clientY - pos.y, active: false,
@@ -354,11 +359,11 @@ export function AskPanel({ onAsk, onExport, title = 'Ask', externalPrompt = null
         height: size ? size.h : (mode === 'compact' ? 'min(38dvh, 420px)' : (smallScreen ? 'min(55dvh, 620px)' : 'min(620px, calc(100dvh - 2rem))')) };
 
   return (
-    <section className="card portal-ask-panel" style={panelStyle} aria-label={title} ref={panelRef}>
+    <section className="card portal-ask-panel" style={panelStyle} aria-label={title} ref={panelRef}
+      onPointerDown={onTitlePointerDown} onPointerMove={onTitlePointerMove}
+      onPointerUp={endDrag} onPointerCancel={endDrag}>
       <header className="card-header d-flex align-items-center gap-2 portal-ask-header"
-        style={{ cursor: maximized ? 'default' : 'move', touchAction: 'none', userSelect: 'none' }}
-        onPointerDown={onTitlePointerDown} onPointerMove={onTitlePointerMove}
-        onPointerUp={endDrag} onPointerCancel={endDrag}>
+        style={{ cursor: maximized ? 'default' : 'move', touchAction: 'none', userSelect: 'none' }}>
         <strong className="flex-grow-1">{title}</strong>
         <button type="button" className="btn btn-sm btn-outline-secondary"
           onClick={() => { setAnswers([]); stopSpeaking(); }}>Reset</button>
