@@ -72,7 +72,33 @@ locked rows refuse with 409. Starter: `server/index.js` in this template.
 The UI library itself stays build-time — the API is for data/actions only,
 never for serving the shared components at runtime.
 
-## 9. Hosting checklist
+## 9. Migration plan for the three live portals (Dev's recommendation, APPROVED by Ojas 2026-11-28)
+- Angular loading route (his question, 2026-11-28): the React components are
+  ALSO wrapped as Web Components (Custom Elements) in
+  src/web-components/register.ts. An Angular host loads one bundle and uses
+  tags like <portal-ask-panel> with CUSTOM_ELEMENTS_SCHEMA; function props
+  are set as element properties, results come back as CustomEvents. So the
+  profile CAN load the library directly — no rewrite, no iframe. If the
+  wrapper proves awkward in practice, the fallback stays the Angular
+  implementation of this same spec.
+- Do NOT host the portal template as an API. The template is code (library);
+  an API is a data service. The shared backend already exists — the PayLedger
+  API on Azure already serves the profile and rv schemas. A fourth
+  "template API" would duplicate it.
+- Do NOT refactor all three live sites at once, and not tonight: all three
+  were just migrated to Azure and verified on 2026-11-28, and the library is
+  still starter stubs, not finished components.
+- Sequence: (1) extract the real, verified Ask panel code from kulkarni.here
+  into the library and publish v1.0; (2) adopt in Weekend RV Getaway first
+  (public, no login — lowest risk, and its panel port was already planned);
+  (3) adopt in PayLedger behind login, with its audited action endpoints;
+  (4) Ojas Profile stays Angular — it follows the same spec, theme CSS, and
+  API contract via the angular_app_pattern implementation rather than
+  consuming React components. A React rewrite of the profile is NOT planned.
+- Each adoption is a pinned version bump + redeploy through the existing
+  Azure pipeline, verified live before the next portal is touched.
+
+## 10. Hosting checklist
 Azure B1 Linux plan or Free Static Web App → Porkbun DNS (apex asuid TXT +
 A 20.49.104.3 / 20.119.16.105, www CNAME + asuid.www TXT; Static Web Apps use
 ALIAS) → Azure managed certificate per hostname → verify HTTPS 200 on apex
