@@ -131,7 +131,7 @@ function speakAnswerText(raw: string, onEnd?: () => void): boolean {
  * Reset in the header, answers ONLY in this panel.
  */
 /* Render answer text with clickable, copyable links (URLs become <a>). */
-function renderRichText(text) {
+function renderRichText(text: string) {
   const parts = String(text).split(/(https?:\/\/[^\s<]+|www\.[^\s<]+)/g);
   return parts.map((part, i) => {
     if (/^(https?:\/\/|www\.)/.test(part)) {
@@ -162,7 +162,7 @@ export function AskPanel({ onAsk, onExport, title = 'Ask', externalPrompt = null
   });
   const [pos, setPos] = useState({ x: 0, y: 0 });
   const dragRef = useRef<{ startX: number; startY: number; dx: number; dy: number; active: boolean } | null>(null);
-  const bodyRef = useRef(null);
+  const bodyRef = useRef<HTMLDivElement | null>(null);
   const recogRef = useRef<SpeechRecognitionLike | null>(null);
   const lastPromptNonce = useRef<number | null>(null);
 

@@ -44,7 +44,7 @@ export interface ExportToolbarProps {
 /* Copy with fallback: the async Clipboard API rejects in some contexts
  * (permissions, unfocused document); fall back to the textarea method.
  * Returns true only when the text actually landed on the clipboard. */
-async function copyText(text) {
+async function copyText(text: string) {
   try {
     await navigator.clipboard.writeText(text);
     return true;
