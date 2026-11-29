@@ -1,0 +1,77 @@
+
+/* Theme variables are SUPPLIED BY THE HOSTING PORTAL — the library
+ * defines no colors of its own. The host sets --portal-accent,
+ * --portal-accent-hover, --portal-text, --portal-muted, --portal-border,
+ * --portal-danger, --portal-highlight, --portal-surface and
+ * --portal-hover-bg (on :root, body, or .portal-ask-panel) to match its
+ * own palette, and every panel color follows. Fallbacks below chain to
+ * other variables only, never to a hardcoded color. */
+/* portal-ui shared styles — animation and panel chrome, ported from the
+   WORKING Ojas Profile styles (profile-site-angular/src/styles.css):
+   fadeUp entrance, chat-panel radius/shadow, red close button.
+   Layout itself stays on the host's Bootstrap classes. */
+@keyframes portalFadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes portalFabIn {
+  from { opacity: 0; transform: scale(.6); }
+  to { opacity: 1; transform: scale(1); }
+}
+.portal-ask-fab {
+  position: fixed; right: 20px; bottom: 20px; z-index: 1050;
+  width: 56px; height: 56px; border-radius: 50%; border: none;
+  background: var(--portal-highlight, var(--portal-accent)); color: #fff; font-size: 24px; cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .28);
+  animation: portalFabIn .18s ease-out;
+}
+.portal-ask-panel {
+  border-radius: 16px; overflow: hidden;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .35);
+  animation: portalFadeUp .3s ease backwards;
+  transition: inset .25s ease, width .25s ease, height .25s ease;
+}
+.portal-ask-answer { animation: portalFadeUp .25s ease backwards; }
+.portal-ask-close {
+  background: var(--portal-danger, var(--portal-accent)); color: #fff; border: none; border-radius: 8px;
+  width: 28px; height: 28px; font-weight: 700; cursor: pointer;
+}
+
+/* Export format menu (one Export button, format picked from the menu) */
+.portal-export-wrap { position: relative; display: inline-block; }
+.portal-export-menu {
+  position: absolute; left: 0; bottom: calc(100% + 4px); z-index: 20;
+  display: flex; flex-direction: column; min-width: 110px;
+  background: var(--portal-surface); border: 1px solid var(--portal-border); border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.18); padding: 4px;
+}
+.portal-export-menu button {
+  border: none !important; background: transparent !important; text-align: left;
+  padding: 6px 10px !important; border-radius: 6px !important; cursor: pointer; color: var(--portal-text);
+}
+.portal-export-menu button:hover { background: var(--portal-hover-bg) !important; }
+
+/* Clickable, copyable links inside panel answers */
+.portal-answer-link { color: var(--portal-accent); text-decoration: underline; word-break: break-all; }
+.portal-answer-link:hover { color: var(--portal-accent-hover); }
+
+/* Answer result table — generic pattern for API result lists */
+.portal-ask-table { width: 100%; border-collapse: collapse; margin: 6px 0 4px; font-size: .92em; }
+.portal-ask-table td { border-top: 1px solid var(--portal-border); padding: 6px 8px; vertical-align: top; }
+.portal-ask-row-link { cursor: pointer; }
+.portal-ask-row-link:hover td { background: var(--portal-hover-bg); }
+.portal-ask-row-sub { color: var(--portal-muted); white-space: nowrap; text-align: right; }
+/* Close (x) glyph centered in its button */
+.portal-ask-close { display: inline-flex; align-items: center; justify-content: center; line-height: 1; padding: 0; }
+
+/* Slightly smaller panel type so more content fits (Nov 28, 2026) */
+.portal-ask-panel { font-size: 0.92rem; }
+.portal-ask-table { font-size: .95em; }
+
+/* Header buttons: explicit text color + centered content (Nov 28, 2026) */
+.portal-ask-btn { color: var(--portal-text); display: inline-flex; align-items: center; justify-content: center; line-height: 1; min-width: 28px; min-height: 28px; }
+
+/* Same guard for hosts whose global button styles would wash out the
+   panel's toolbar text/icons (icons draw with currentColor). */
+.portal-ask-panel .portal-export-wrap button, .portal-ask-panel .portal-ask-chip { color: var(--portal-text); }
+.portal-ask-panel .portal-ask-close { color: #fff; }

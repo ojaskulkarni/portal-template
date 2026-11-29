@@ -46,7 +46,7 @@ export function DraggableCard({ id, title, children, width = 340, onWidthChange,
       data-card-id={id} {...draggableProps}>
       <header className="card-header d-flex align-items-center gap-2">
         <span aria-hidden="true" title=""
-          style={{ border: '1px solid var(--line, #c9d4e0)', borderRadius: 4, padding: '0 6px', cursor: 'grab' }}>⠿</span>
+          style={{ border: '1px solid var(--line, var(--portal-border))', borderRadius: 4, padding: '0 6px', cursor: 'grab' }}>⠿</span>
         <strong className="flex-grow-1">{title}</strong>
       </header>
       <div className="card-body">{children}</div>
@@ -58,8 +58,8 @@ export function DraggableCard({ id, title, children, width = 340, onWidthChange,
       {/* ↘ corner grip */}
       <div aria-hidden="true"
         onPointerDown={beginResize} onPointerMove={moveResize} onPointerUp={endResize} onPointerCancel={endResize}
-        style={{ position: 'absolute', right: 2, bottom: 2, border: '1px solid var(--line, #c9d4e0)',
-          borderRadius: 4, padding: '0 4px', cursor: 'nwse-resize', touchAction: 'none', background: 'var(--surface-soft, #f4f7fa)' }}>↘</div>
+        style={{ position: 'absolute', right: 2, bottom: 2, border: '1px solid var(--line, var(--portal-border))',
+          borderRadius: 4, padding: '0 4px', cursor: 'nwse-resize', touchAction: 'none', background: 'var(--surface-soft, var(--portal-surface-alt))' }}>↘</div>
     </article>
   );
 }

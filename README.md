@@ -67,7 +67,7 @@ hosted service the portals call at runtime:
 
 - One GitHub repo holds the source: components (AskPanel, DraggableCard,
   ChartPanel, ExportToolbar), theme CSS, spec, and the starter template.
-- Published as a private package to GitHub Packages:
+- Published as a package to GitHub Packages:
   `@ojaskulkarni/portal-ui` (React). Each portal adds it as a dependency and
   **pins a version** (e.g. 1.0.0); a portal upgrades deliberately by bumping
   the version and redeploying — it never changes under a live site overnight.
@@ -87,9 +87,41 @@ through its existing Azure pipeline.
 
 ## GitHub
 
-Target repo (his account, private, same as PayLedger/OjasProfile/tripagent):
+Target repo (his account, PUBLIC — his choice 2026-11-28; his other repos are private):
 `github.com/ojaskulkarni/portal-template` — create it in VS Code Publish
 from the MacBook Pro copy at `/Users/ojas/Projects/portal-template`,
 exactly like OjasProfile was published. Dev's VM is not signed in to GitHub
 (`gh auth status`: not logged in), so the push is his VS Code step;
 Dev prepares and verifies everything before that.
+
+## Publishing the library (@ojaskulkarni/portal-ui)
+
+The components ship as a versioned npm package on **GitHub Packages** —
+portals never copy source files.
+
+Build locally (produces `dist/portal-ui.js`, `dist/portal-ui.css` and
+type declarations under `dist/components/`):
+
+    npm run build:lib
+
+Publish: create a GitHub **Release** tagged `v<version>` (matching
+`package.json`), or run the "Publish portal-ui package" workflow manually
+from the Actions tab. The workflow builds and publishes with the repo's
+own `GITHUB_TOKEN`.
+
+Consuming portal — one-time `.npmrc` in the portal repo (GitHub Packages
+requires auth even for public packages; use a PAT with `read:packages`
+locally, or the workflow token in CI):
+
+    @ojaskulkarni:registry=https://npm.pkg.github.com
+
+Then:
+
+    npm install @ojaskulkarni/portal-ui@1.0.0
+
+    import { AskPanel } from '@ojaskulkarni/portal-ui';
+    import '@ojaskulkarni/portal-ui/style.css';
+
+Upgrading a portal = bump the version in its `package.json`, reinstall,
+redeploy. The vendored copies in TripAgentWeb (`src/portal-ui/`) predate
+the package and are replaced by this dependency as each portal migrates.

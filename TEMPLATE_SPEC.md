@@ -103,3 +103,46 @@ Azure B1 Linux plan or Free Static Web App → Porkbun DNS (apex asuid TXT +
 A 20.49.104.3 / 20.119.16.105, www CNAME + asuid.www TXT; Static Web Apps use
 ALIAS) → Azure managed certificate per hostname → verify HTTPS 200 on apex
 and www → verify /api/health db:true where applicable.
+
+**Generic result pattern (Nov 28, 2026 — library-level, all portals):**
+- **Greeting:** the panel takes a `greeting` prop — a host-specific,
+  worthwhile opening message (what the panel can answer, with example
+  asks). Never a placeholder or test text.
+- **Result table:** an answer may carry `items: AskItem[]`
+  (`{ label, sub?, onClick? }`), built by the host from its own API
+  results. The panel renders them as a clickable table under the answer
+  text. Row clicks run the host's handler; by convention that is
+  **scroll to the matching card + highlight it** — never playback,
+  never navigation away, never a state-changing action.
+- **Single result:** use the context chip (`chipLabel`/`onChipClick`)
+  with the same scroll + highlight behavior.
+- **Links in answer text** render clickable and copyable; the chat list
+  auto-scrolls to the newest answer.
+
+**Theming (Nov 28, 2026):** panel colors come from CSS variables
+(`--portal-accent`, `--portal-accent-hover`, `--portal-text`,
+`--portal-muted`, `--portal-border`, `--portal-danger`,
+`--portal-highlight`, `--portal-surface`, `--portal-surface-alt`,
+`--portal-hover-bg`) which the HOST defines (on `:root`, `body`, or
+`.portal-ask-panel`). The library defines no theme colors of its own;
+fallbacks inside the library chain to other variables only. A hosting portal
+overrides them in its own stylesheet to match its palette — e.g.
+Weekend RV Getaway uses its site's #1463a5 accent set. Components must
+not hardcode theme colors; new colored elements use the variables.
+
+**Per-item action buttons — noted Nov 28, 2026, DEFERRED (his words:
+"leave for later"):** when a result line item has actions available,
+its row in the panel should show those actions as buttons — e.g. a trip
+with a video and a map shows **Watch** and **Map** buttons on its row.
+AskItem therefore gains an optional `actions?: { label, onClick }[]`
+alongside the row click (scroll + highlight). Related, also deferred:
+asking "show me the summary for that" should render a summary view of
+the item, and where the item can be changed, an **Update** button —
+host supplies the summary content and the update action; the panel
+only renders them.
+
+**Chat integration scope (confirmed Nov 28, 2026):** the same chat
+interface goes on ALL portals — Weekend RV Getaway (done, pilot),
+PayLedger at ojas.here (behind login, audited actions), and Ojas
+Profile on BOTH flavors, the main one and the second (professional /
+Playground) one, which share the one panel component.

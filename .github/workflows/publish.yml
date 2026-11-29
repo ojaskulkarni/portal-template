@@ -1,0 +1,29 @@
+name: Publish portal-ui package
+
+# Publishes @ojaskulkarni/portal-ui to GitHub Packages when a GitHub
+# Release is published (tag it v<version> matching package.json), or on
+# manual dispatch from the Actions tab.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          registry-url: https://npm.pkg.github.com
+          scope: '@ojaskulkarni'
+      - run: npm ci
+      - run: npm run build:lib
+      - run: npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
