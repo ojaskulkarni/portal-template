@@ -19,10 +19,16 @@
   to { opacity: 1; transform: scale(1); }
 }
 .portal-ask-fab {
-  position: fixed; right: 20px; bottom: 20px; z-index: 1050;
-  width: 56px; height: 56px; border-radius: 50%; border: none;
-  background: var(--portal-highlight, var(--portal-accent)); color: #fff; font-size: 24px; cursor: pointer;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, .28);
+  /* Darker, labelled pill so the button is easy to find on any
+     background, incl. mobile (his feedback, Nov 28, 2026): the host's
+     darker hover shade, a light ring, a strong shadow, and the word
+     "Ask" next to the icon. Sits above other floating panels. */
+  position: fixed; right: 20px; bottom: 20px; z-index: 1060;
+  height: 56px; padding: 0 20px; border-radius: 999px;
+  border: 2px solid var(--portal-surface);
+  background: var(--portal-accent-hover, var(--portal-accent)); color: #fff;
+  font-size: 17px; font-weight: 600; cursor: pointer;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .18), 0 10px 28px rgba(0, 0, 0, .42);
   animation: portalFabIn .18s ease-out;
 }
 .portal-ask-panel {
@@ -75,3 +81,9 @@
    panel's toolbar text/icons (icons draw with currentColor). */
 .portal-ask-panel .portal-export-wrap button, .portal-ask-panel .portal-ask-chip { color: var(--portal-text); }
 .portal-ask-panel .portal-ask-close { color: #fff; }
+
+/* Panel resize grips — left edge (width) and top-left corner (both).
+   touch-action:none is what makes the drag a resize instead of a
+   page scroll on mobile. Colors come from the host's variables. */
+.portal-ask-resize-edge { position: absolute; top: 0; left: 0; bottom: 0; width: 10px; cursor: ew-resize; touch-action: none; z-index: 3; }
+.portal-ask-resize-corner { position: absolute; top: 0; left: 0; width: 22px; height: 22px; cursor: nwse-resize; touch-action: none; z-index: 4; display: flex; align-items: center; justify-content: center; color: var(--portal-muted); font-size: 12px; background: var(--portal-surface); border-right: 1px solid var(--portal-border); border-bottom: 1px solid var(--portal-border); border-bottom-right-radius: 8px; }

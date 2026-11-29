@@ -146,7 +146,12 @@ function renderRichText(text) {
 
 export function AskPanel({ onAsk, onExport, title = 'Ask', externalPrompt = null, greeting }: AskPanelProps) {
   const [open, setOpen] = useState(false);
-  const [maximized, setMaximized] = useState(false);
+  /* Three toggle states (his direction, Nov 28, 2026): compact ->
+   * normal -> max -> compact. Compact keeps the panel small so the
+   * page content stays visible, which restore alone did not do on
+   * mobile. */
+  const [mode, setMode] = useState<'compact' | 'normal' | 'max'>('normal');
+  const maximized = mode === 'max';
   const [answers, setAnswers] = useState<AskAnswer[]>([]);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
@@ -305,22 +310,51 @@ export function AskPanel({ onAsk, onExport, title = 'Ask', externalPrompt = null
   };
   const endDrag = () => { dragRef.current = null; };
 
+  /* Resize — the panel is anchored right/bottom, so its free edges are
+   * the LEFT edge (width) and the TOP-LEFT corner (width + height).
+   * Pointer capture + touch-action:none make it work with touch, where
+   * CSS-only resizing fails (the mobile complaint, Nov 28, 2026). */
+  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+  const panelRef = useRef<HTMLElement | null>(null);
+  const resizeRef = useRef<{ startX: number; startY: number; w: number; h: number; mode: 'w' | 'wh' } | null>(null);
+  const beginResize = (mode: 'w' | 'wh') => (e: React.PointerEvent<HTMLElement>) => {
+    if (maximized) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const rect = panelRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    resizeRef.current = { startX: e.clientX, startY: e.clientY, w: rect.width, h: rect.height, mode };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const moveResize = (e: React.PointerEvent<HTMLElement>) => {
+    const r = resizeRef.current;
+    if (!r) return;
+    const w = Math.min(window.innerWidth - 24, Math.max(300, r.w + (r.startX - e.clientX)));
+    const h = r.mode === 'wh'
+      ? Math.min(window.innerHeight - 24, Math.max(320, r.h + (r.startY - e.clientY)))
+      : r.h;
+    setSize({ w: Math.round(w), h: Math.round(h) });
+  };
+  const endResize = () => { resizeRef.current = null; };
+
   if (!open) {
     return (
       <button type="button" className="portal-ask-fab" aria-label="Open Ask panel" title="Ask"
         onClick={() => setOpen(true)}>
-        💬
+        💬 Ask
       </button>
     );
   }
 
+  const smallScreen = typeof window !== 'undefined' && window.innerWidth < 640;
   const panelStyle: React.CSSProperties = maximized
     ? { position: 'fixed', inset: 12, zIndex: 1050 }
     : { position: 'fixed', right: 16 - pos.x, bottom: 16 - pos.y, zIndex: 1050,
-        width: 'min(430px, calc(100vw - 2rem))', height: 'min(620px, calc(100dvh - 2rem))' };
+        width: size ? size.w : (mode === 'compact' ? 'min(360px, calc(100vw - 2rem))' : 'min(430px, calc(100vw - 2rem))'),
+        height: size ? size.h : (mode === 'compact' ? 'min(38dvh, 420px)' : (smallScreen ? 'min(55dvh, 620px)' : 'min(620px, calc(100dvh - 2rem))')) };
 
   return (
-    <section className="card portal-ask-panel" style={panelStyle} aria-label={title}>
+    <section className="card portal-ask-panel" style={panelStyle} aria-label={title} ref={panelRef}>
       <header className="card-header d-flex align-items-center gap-2 portal-ask-header"
         style={{ cursor: maximized ? 'default' : 'move', touchAction: 'none', userSelect: 'none' }}
         onPointerDown={onTitlePointerDown} onPointerMove={onTitlePointerMove}
@@ -329,8 +363,9 @@ export function AskPanel({ onAsk, onExport, title = 'Ask', externalPrompt = null
         <button type="button" className="btn btn-sm btn-outline-secondary"
           onClick={() => { setAnswers([]); stopSpeaking(); }}>Reset</button>
         <button type="button" className="btn btn-sm btn-outline-secondary"
-          aria-label={maximized ? 'Restore panel' : 'Maximize panel'}
-          onClick={() => setMaximized(m => !m)}>{maximized ? <RestoreIcon /> : <MaximizeIcon />}</button>
+          aria-label={mode === 'max' ? 'Compact panel' : mode === 'compact' ? 'Normal panel size' : 'Maximize panel'}
+          title={mode === 'max' ? 'Compact size' : mode === 'compact' ? 'Normal size' : 'Full screen'}
+          onClick={() => setMode(m => (m === 'max' ? 'compact' : m === 'compact' ? 'normal' : 'max'))}>{maximized ? <RestoreIcon /> : <MaximizeIcon />}</button>
         <button type="button" className="portal-ask-close" aria-label="Close Ask panel"
           onClick={() => { setOpen(false); stopSpeaking(); }}>✕</button>
       </header>
@@ -367,7 +402,7 @@ export function AskPanel({ onAsk, onExport, title = 'Ask', externalPrompt = null
 
       <form className="card-footer d-flex gap-2"
         onSubmit={e => { e.preventDefault(); void ask(input); }}>
-        <input className="form-control" value={input} placeholder="Ask a question"
+        <input className="form-control" value={input} placeholder="Ask a question" spellCheck={true}
           onChange={e => setInput(e.target.value)} aria-label="Your question" />
         <button type="button" className={`btn ${listening ? 'btn-danger' : 'btn-outline-secondary'}`}
           onClick={toggleMic}
@@ -385,6 +420,16 @@ export function AskPanel({ onAsk, onExport, title = 'Ask', externalPrompt = null
           Ask
         </button>
       </form>
+    {!maximized && (
+        <>
+          <div className="portal-ask-resize-edge" aria-hidden="true"
+            onPointerDown={beginResize('w')} onPointerMove={moveResize}
+            onPointerUp={endResize} onPointerCancel={endResize} />
+          <div className="portal-ask-resize-corner" role="separator" aria-label="Resize panel"
+            onPointerDown={beginResize('wh')} onPointerMove={moveResize}
+            onPointerUp={endResize} onPointerCancel={endResize}>↖</div>
+        </>
+      )}
     </section>
   );
 }
