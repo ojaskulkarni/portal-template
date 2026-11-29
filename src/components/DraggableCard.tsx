@@ -21,6 +21,10 @@ export interface DraggableCardProps {
  */
 export function DraggableCard({ id, title, children, width = 340, onWidthChange, draggableProps }: DraggableCardProps) {
   const [liveWidth, setLiveWidth] = useState(width);
+  // Mirror of liveWidth for endResize: reading state there can be one
+  // render stale if pointerup follows the last pointermove closely,
+  // which made the reported width lag the clamped width in tests.
+  const liveWidthRef = useRef(width);
   const startRef = useRef<{ x: number; w: number } | null>(null);
   const compact = liveWidth < 330;
   const clamp = (w: number) => Math.min(760, Math.max(260, w));
@@ -28,15 +32,17 @@ export function DraggableCard({ id, title, children, width = 340, onWidthChange,
   const beginResize = (e: React.PointerEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    startRef.current = { x: e.clientX, w: liveWidth };
+    startRef.current = { x: e.clientX, w: liveWidthRef.current };
     (e.target as HTMLElement).setPointerCapture(e.pointerId);
   };
   const moveResize = (e: React.PointerEvent) => {
     if (!startRef.current) return;
-    setLiveWidth(clamp(startRef.current.w + (e.clientX - startRef.current.x)));
+    const next = clamp(startRef.current.w + (e.clientX - startRef.current.x));
+    liveWidthRef.current = next;
+    setLiveWidth(next);
   };
   const endResize = () => {
-    if (startRef.current && onWidthChange) onWidthChange(id, liveWidth);
+    if (startRef.current && onWidthChange) onWidthChange(id, liveWidthRef.current);
     startRef.current = null;
   };
 
